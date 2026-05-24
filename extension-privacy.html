@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Privacy Policy — Tradetron Cookie Sync</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1f2937; }
+  h1 { font-size: 1.6rem; margin-bottom: 0.2rem; }
+  h2 { font-size: 1.15rem; margin-top: 2rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.3rem; }
+  code { background: #f3f4f6; padding: 1px 5px; border-radius: 3px; font-size: 0.9em; }
+  ul { padding-left: 1.5rem; }
+  li { margin-bottom: 0.3rem; }
+  hr { margin: 2rem 0; border: 0; border-top: 1px solid #e5e7eb; }
+</style>
+</head>
+<body>
+<h1>Privacy Policy — Tradetron Cookie Sync</h1>
+<p>
+_Last updated: 2026-05-24_
+<p>
+This document describes what data the Tradetron Cookie Sync browser
+extension reads, stores, and transmits. It is intentionally short —
+the extension does very little.
+<p>
+<h2>What the extension reads</h2>
+<p>
+<li>**`tradetron_session` cookie** for `tradetron.tech`, via Chrome's</li>
+  `cookies` API. Nothing else. The extension does not read or modify
+  any other cookies, request headers, page content, browsing history,
+  bookmarks, or local files.
+<p>
+<h2>What the extension stores</h2>
+<p>
+All of the following live exclusively in `chrome.storage.local`, which
+is private to the user's browser profile on their own device:
+<p>
+<li>The current `tradetron_session` cookie value.</li>
+<li>The timestamp at which the cookie was last read.</li>
+<li>The cookie's `expirationDate` (so the popup can warn when expiry is</li>
+  near).
+<li>A short error message string if the most recent read failed, for</li>
+  display in the popup's status row.
+<li>(When the diagnostics feature is enabled) up to the **last 10</li>
+  extension errors** with timestamp, function name, and message — used
+  by the user to copy into a support email. Stack traces and personal
+  data are NOT captured.
+<p>
+The extension does NOT use `chrome.storage.sync`, so nothing is
+mirrored to the user's Google account or across devices.
+<p>
+<h2>What the extension transmits</h2>
+<p>
+**Nothing, by default.** The extension makes no outbound network
+requests on its own. It does not call any third-party service, does
+not phone home, has no analytics SDK, and does not auto-upload error
+reports.
+<p>
+The cookie value only leaves the extension when the user explicitly
+clicks the "Sync from extension" button on their own D-Capital
+dashboard tab, at which point the content script writes the cookie
+into the dashboard's existing input field. From there, the dashboard's
+own Save flow (which is the same flow the user uses today) is what
+sends the cookie to the dashboard's backend (Supabase). The extension
+has no awareness of, or access to, that backend.
+<p>
+<h2>What the extension does NOT do</h2>
+<p>
+<li>No keystroke logging.</li>
+<li>No DOM scraping of pages other than detecting the `<input</li>
+  id="tradetronCookieInput">` element on the dashboard.
+<li>No advertising identifiers, fingerprinting, or telemetry.</li>
+<li>No data sharing with the developer, with Chrome, with Tradetron, or</li>
+  with any third party.
+<p>
+<h2>Permissions explained</h2>
+<p>
+| Permission | Why it's needed |
+|---|---|
+| `cookies` | To read the `tradetron_session` cookie that the user's logged-in tradetron.tech session sets. This cookie is `HttpOnly`, which means ordinary page JavaScript can't access it — only an extension with the `cookies` permission can. This is the entire reason the extension exists. |
+| `storage` | To cache the cookie locally so the popup and content script can read it without re-prompting Chrome's cookie API. |
+| `alarms` | To schedule a 5-minute refresh of the cookie cache so it stays current even when the user isn't actively interacting with the extension. |
+| `tabs` | To read the URL of the currently-loading tab so the extension knows when a tradetron.tech tab finishes loading (and can re-read the cookie at that moment, catching login/logout transitions instantly). |
+| `host_permissions: https://tradetron.tech/*` | Scope the cookie read to Tradetron's domain only. The extension cannot read cookies from any other website. |
+| `externally_connectable` | Lets the D-Capital dashboard ping the extension to check whether it's installed, so the dashboard can show a "Sync from extension" affordance instead of the manual paste instructions. Scope is limited to the dashboard's host pattern. |
+<p>
+<h2>Data retention & deletion</h2>
+<p>
+To delete all data stored by the extension, uninstall it from
+`chrome://extensions/` — Chrome will clear `chrome.storage.local`
+along with the extension. Alternatively, the extension's popup has a
+"Clear cached cookie" button (in builds that include the diagnostics
+panel).
+<p>
+<h2>Contact</h2>
+<p>
+For questions or concerns about this policy, file an issue on the
+project repository or contact the dashboard owner.
+</body>
+</html>
